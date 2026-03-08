@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מכירת שיפוץ דירה</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.6;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .header p {
+    font-size: 1.1rem;
+    opacity: 0.85;
+  }
+
+  .summary-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .summary-item {
+    background: rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 0.8rem 1.5rem;
+    text-align: center;
+  }
+
+  .summary-item .num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    display: block;
+  }
+
+  .summary-item .label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .product-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .product-card:hover {
+    box-shadow: 0 4px 24px rgba(0,0,0,0.14);
+  }
+
+  .card-top {
+    display: flex;
+    gap: 0;
+  }
+
+  .card-photos {
+    flex: 0 0 320px;
+    min-height: 240px;
+    position: relative;
+    overflow: hidden;
+    background: #e9ecef;
+  }
+
+  .card-photos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-photos .photo-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .card-photos .photo-nav:hover { background: rgba(0,0,0,0.75); }
+  .card-photos .photo-prev { right: 8px; }
+  .card-photos .photo-next { left: 8px; }
+
+  .card-photos .photo-counter {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+  }
+
+  .no-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 240px;
+    color: #adb5bd;
+    font-size: 1rem;
+  }
+
+  .card-info {
+    flex: 1;
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-info h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.3rem;
+    color: #1a1a2e;
+  }
+
+  .card-model {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+  }
+
+  .card-model a {
+    color: #0f3460;
+    text-decoration: none;
+  }
+
+  .card-model a:hover { text-decoration: underline; }
+
+  .price-tag {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #e94560;
+    margin-bottom: 0.5rem;
+  }
+
+  .price-range {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #d4edda;
+    color: #155724;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .card-description {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-top: auto;
+  }
+
+  .card-description h3 {
+    font-size: 0.95rem;
+    color: #495057;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-description .title-line {
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .card-description p {
+    font-size: 0.88rem;
+    color: #495057;
+    white-space: pre-line;
+  }
+
+  .similar-links {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #e9ecef;
+  }
+
+  .similar-links h4 {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-bottom: 0.4rem;
+  }
+
+  .similar-links a {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: #0f3460;
+    text-decoration: none;
+    margin-left: 0.8rem;
+    padding: 2px 8px;
+    background: #e8edf4;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+
+  .similar-links a:hover { background: #d0d9e8; }
+
+  .fb-post-link {
+    display: inline-block;
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    background: #1877f2;
+    padding: 5px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .fb-post-link:hover { background: #145dbf; }
+
+  .yad2-post-link {
+    display: inline-block;
+    margin-bottom: 0.8rem;
+    margin-right: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    background: #f57c00;
+    padding: 5px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .yad2-post-link:hover { background: #e65100; }
+
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem 0;
+  }
+
+  .dashboard h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: #1a1a2e;
+  }
+
+  .dashboard table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    font-size: 0.92rem;
+  }
+
+  .dashboard th {
+    background: #1a1a2e;
+    color: white;
+    padding: 0.7rem 1rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .dashboard td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .dashboard tr:last-child td { border-bottom: none; }
+  .dashboard tr:hover td { background: #f8f9fa; }
+
+  .dashboard .status-listed {
+    color: #155724;
+    font-weight: 600;
+  }
+
+  .dashboard .status-pending {
+    color: #856404;
+    font-weight: 600;
+  }
+
+  .dashboard a {
+    color: #1877f2;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .dashboard a:hover { text-decoration: underline; }
+
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: #adb5bd;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 768px) {
+    .card-top { flex-direction: column; }
+    .card-photos { flex: none; height: 250px; }
+    .header h1 { font-size: 1.8rem; }
+    .price-tag { font-size: 1.5rem; }
+    .card-info { padding: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>מכירת שיפוץ דירה</h1>
+  <p>כל הפריטים במצב טוב, איסוף בלבד</p>
+  <div class="summary-bar">
+    <div class="summary-item">
+      <span class="num">7</span>
+      <span class="label">פריטים למכירה</span>
+    </div>
+    <div class="summary-item">
+      <span class="num">7,050 &#8362;</span>
+      <span class="label">סה"כ</span>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard">
+  <h2>סיכום פריטים</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>מוצר</th>
+        <th>דגם</th>
+        <th>מחיר מבוקש</th>
+        <th>סטטוס</th>
+        <th>פייסבוק</th>
+        <th>יד2</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>מקרר</td>
+        <td>Bosch KGN57X40IL</td>
+        <td>1,200 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/1974489133137276" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857071484988" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>ארון</td>
+        <td>IKEA PAX + VIKEDAL</td>
+        <td>1,000 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/1160609259362728" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8856998445116" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>ספה</td>
+        <td>Peggy Mid-Century Chaise Sectional</td>
+        <td>1,500 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/900947982779981/" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857074925628" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>מיטת קומותיים</td>
+        <td>קומותיים במבי עם מיטת חבר</td>
+        <td>1,000 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/26596816273237978" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857069617212" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>תמי 4</td>
+        <td>Bubble Bar Plus</td>
+        <td>850 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/1897729291629575/" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857076269116" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>מדיח</td>
+        <td>SMS4HMI05E</td>
+        <td>700 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/2340652726362640" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857004539964" target="_blank">Yad2</a></td>
+      </tr>
+      <tr>
+        <td>תנור</td>
+        <td>Siemens HB33AB650</td>
+        <td>800 &#8362;</td>
+        <td class="status-listed">פורסם</td>
+        <td><a href="https://www.facebook.com/marketplace/item/1702472794252252" target="_blank">Facebook</a></td>
+        <td><a href="https://www.yad2.co.il/market/item/8857078169660" target="_blank">Yad2</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="container">
+
+  <!-- מקרר -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["מקרר/hero.jpeg","מקרר/interior.jpeg","מקרר/door-shelves.jpeg","מקרר/feature.jpeg","מקרר/specs.jpeg"]'>
+        <img src="מקרר/hero.jpeg" alt="מקרר">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 5</div>
+      </div>
+      <div class="card-info">
+        <h2>מקרר</h2>
+        <div class="card-model">Bosch KGN57X40IL &middot; <a href="https://www.bosch-home.co.il/products-list/KGN57X40IL" target="_blank">דף מוצר</a></div>
+        <span class="badge">מכשירי חשמל ביתיים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/1974489133137276" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857071484988" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">1,200 &#8362;</div>
+        <div class="price-range">טווח שוק: 1,000 – 1,750 &#8362; (ממוצע 1,375)</div>
+        <div class="card-description">
+          <div class="title-line">מקרר בוש KGN57X40IL – מקפיא תחתון, 476 ליטר, נירוסטה</div>
+          <p>מקרר בוש דגם KGN57X40IL עם מקפיא תחתון.
+קיבולת כוללת: 476 ליטר (373 מקרר + 63 מקפיא).
+צבע: נירוסטה.
+ללא כפור (Frost Free).
+גובה: 185 ס"מ | רוחב: 70 ס"מ.
+שנת ייצור: 2011.
+פועל מצוין ללא תקלות.
+מוכרים עקב שיפוץ ורכישת מקרר חדש.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1939395733664130/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8748084396092" target="_blank">Yad2</a>
+          <a href="https://www.yad2.co.il/market/item/8839669448764" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ארון -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["ארון/hero.jpeg","ארון/detail.jpeg","ארון/angle.jpeg"]'>
+        <img src="ארון/hero.jpeg" alt="ארון">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 3</div>
+      </div>
+      <div class="card-info">
+        <h2>ארון</h2>
+        <div class="card-model">IKEA PAX + VIKEDAL &middot; <a href="https://www.ikea.com/il/he/cat/pax-system-19086/" target="_blank">דף מוצר</a></div>
+        <span class="badge">ארונות בגדים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/1160609259362728" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8856998445116" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">1,000 &#8362;</div>
+        <div class="price-range">טווח שוק: 800 – 1,600 &#8362; (ממוצע 1,200)</div>
+        <div class="card-description">
+          <div class="title-line">ארון IKEA PAX עם דלת מראה VIKEDAL – 150 ס"מ, לבן</div>
+          <p>ארון בגדים IKEA PAX עם אבזור פנים KOMPLEMENT.
+מסגרת: 2 יחידות PAX (100+50 ס"מ) | גובה: 201 ס"מ | עומק: 58 ס"מ.
+דלתות: 2 דלתות לבנות + דלת מראה VIKEDAL במרכז.
+אבזור פנים: מדפים מתכווננים, מוט תלייה, 6 מגירות KOMPLEMENT.
+צירים שקטים (soft close).
+מצב טוב, שימוש ביתי רגיל.
+מוכרים עקב שיפוץ ורכישת ארון חדש.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1275130581201869/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/2052724425457617/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8831435735100" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ספה -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["ספה/hero.jpeg","ספה/detail.jpeg","ספה/context.jpeg"]'>
+        <img src="ספה/hero.jpeg" alt="ספה">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 3</div>
+      </div>
+      <div class="card-info">
+        <h2>ספה</h2>
+        <div class="card-model">Peggy Mid-Century Chaise Sectional &middot; <a href="https://www.westelm.com/products/open-box-peggy-chaise-sectional-h1221/" target="_blank">דף מוצר</a></div>
+        <span class="badge">ספות וסלונות</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/900947982779981/" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857074925628" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">1,500 &#8362;</div>
+        <div class="price-range">טווח שוק: 1,200 – 2,000 &#8362; (ממוצע 1,600)</div>
+        <div class="card-description">
+          <div class="title-line">West Elm Peggy – ספה פינתית מיד-סנטרי, 233x212 ס"מ, בד אפור</div>
+          <p>ספה פינתית West Elm דגם Peggy Mid-Century Chaise Sectional.
+בד אפור | רגליים מעץ פקאן | מידות: 233x212x87 ס"מ.
+עיצוב מיד-סנטרי עם גב וכרית מרופדים.
+מצב טוב, שימוש ביתי רגיל.
+מוכרים עקב שיפוץ ורכישת ספה חדשה.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1010041351985475/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/906131958534006/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8825717096508" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- מיטת קומותיים -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["מיטת קומותיים/photo1_hero.jpg","מיטת קומותיים/photo2_angle.jpg","מיטת קומותיים/photo3_context.jpg"]'>
+        <img src="מיטת קומותיים/photo1_hero.jpg" alt="מיטת קומותיים">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 3</div>
+      </div>
+      <div class="card-info">
+        <h2>מיטת קומותיים</h2>
+        <div class="card-model">קומותיים במבי עם מיטת חבר &middot; <a href="https://www.orli.co.il/default.asp" target="_blank">דף מוצר</a></div>
+        <span class="badge">ריהוט לחדר ילדים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/26596816273237978" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857069617212" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">1,000 &#8362;</div>
+        <div class="price-range">טווח שוק: 800 – 1,500 &#8362; (ממוצע 1,150)</div>
+        <div class="card-description">
+          <div class="title-line">מיטת קומותיים אורלי במבי – עם מיטת חבר, 3 מזרנים, לבן</div>
+          <p>מיטת קומותיים אורלי תעשיות עץ דגם במבי עם מיטת חבר.
+צבע ווש מולבן (לבן) | כולל 3 מזרנים אורתופדיים 18 ס"מ.
+נרכשה ב-2022.
+מצב טוב, שימוש ביתי רגיל.
+מוכרים עקב שיפוץ ורכישת מיטה חדשה.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1276165441036455/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/1976737549862786/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8847362523196" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- תמי 4 -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["תמי 4/tami4-hero.png"]'>
+        <img src="תמי 4/tami4-hero.png" alt="תמי 4">
+        <div class="photo-counter">1 / 1</div>
+      </div>
+      <div class="card-info">
+        <h2>תמי 4</h2>
+        <div class="card-model">Bubble Bar Plus &middot; <a href="https://www.tami4.co.il/bar-store/bubble-x" target="_blank">דף מוצר</a></div>
+        <span class="badge">בר מים / מתקן מים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/1897729291629575/" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857076269116" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">850 &#8362;</div>
+        <div class="price-range">טווח שוק: 650 – 1,200 &#8362; (ממוצע 925)</div>
+        <div class="card-description">
+          <div class="title-line">תמי 4 Bubble Bar Plus – בר מים עם סודה, לבן</div>
+          <p>בר מים תמי 4 דגם Bubble Bar Plus.
+מים חמים | מים קרים | מים מוגזים.
+מערכת טיהור MAZE מהמתקדמות בעולם.
+צבע: לבן.
+מצב תקין, פועל ללא תקלות.
+מוכרים עקב שיפוץ ורכישת בר מים חדש.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1265858138782403/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/2162177724588059/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8799557156924" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- מדיח -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["מדיח/hero.jpeg","מדיח/detail.jpeg","מדיח/specs.jpeg"]'>
+        <img src="מדיח/hero.jpeg" alt="מדיח">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 3</div>
+      </div>
+      <div class="card-info">
+        <h2>מדיח כלים</h2>
+        <div class="card-model">Bosch SMS4HMI05E &middot; <a href="https://www.bosch-home.co.il/he/mkt-product/dishwashers/freestanding-dishwashers/freestanding-dishwashers-with-60cm-width/SMS4HMI05E" target="_blank">דף מוצר</a></div>
+        <span class="badge">מכשירי חשמל ביתיים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/2340652726362640" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857004539964" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">700 &#8362;</div>
+        <div class="price-range">טווח שוק: 500 – 1,200 &#8362; (ממוצע 850)</div>
+        <div class="card-description">
+          <div class="title-line">מדיח בוש Serie 4 SilencePlus – 60 ס"מ, נירוסטה, תוצרת גרמניה</div>
+          <p>מדיח כלים Bosch דגם Serie 4 SilencePlus.
+60 ס"מ | נירוסטה – ללא סימני טביעות אצבע | 42 dB שקט מאוד | Home Connect.
+שנת ייצור: 2018.
+מצב תקין, פועל ללא תקלות.
+מוכרים עקב שיפוץ ורכישת מדיח חדש.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1477211520772475/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/1256752129131186/" target="_blank">Facebook</a>
+          <a href="https://www.yad2.co.il/market/item/8854988718140" target="_blank">Yad2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- תנור -->
+  <div class="product-card">
+    <div class="card-top">
+      <div class="card-photos" data-photos='["תנור/oven-front.jpeg","תנור/oven-interior.jpeg"]'>
+        <img src="תנור/oven-front.jpeg" alt="תנור">
+        <button class="photo-nav photo-prev" onclick="navPhoto(this,-1)">&#8250;</button>
+        <button class="photo-nav photo-next" onclick="navPhoto(this,1)">&#8249;</button>
+        <div class="photo-counter">1 / 2</div>
+      </div>
+      <div class="card-info">
+        <h2>תנור</h2>
+        <div class="card-model">Siemens HB33AB650 &middot; <a href="https://www.siemens-home.bsh-group.com/il/supportdetail/product/HB33AB650/04" target="_blank">דף מוצר</a></div>
+        <span class="badge">מכשירי חשמל ביתיים</span>
+        <a class="fb-post-link" href="https://www.facebook.com/marketplace/item/1702472794252252" target="_blank">פוסט בפייסבוק</a>
+        <a class="yad2-post-link" href="https://www.yad2.co.il/market/item/8857078169660" target="_blank">פוסט ביד2</a>
+        <div class="price-tag">800 &#8362;</div>
+        <div class="price-range">טווח שוק: 600 – 1,100 &#8362; (ממוצע 850)</div>
+        <div class="card-description">
+          <div class="title-line">תנור סימנס HB33AB650 – בנוי, 67 ליטר, נירוסטה</div>
+          <p>תנור בנוי Siemens דגם HB33AB650.
+67 ליטר | 60 ס"מ | נירוסטה | סדרת iQ300.
+תוכניות אפייה מרובות, טיימר דיגיטלי, גריל.
+מצב תקין, פועל ללא תקלות.
+מוכרים עקב שיפוץ ורכישת תנור חדש.
+איסוף בלבד.</p>
+        </div>
+        <div class="similar-links">
+          <h4>מוצרים דומים</h4>
+          <a href="https://www.facebook.com/marketplace/item/1295997855694330/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/1234889374936871/" target="_blank">Facebook</a>
+          <a href="https://www.facebook.com/marketplace/item/820242440725744/" target="_blank">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<div class="footer">
+  מכירת שיפוץ דירה &middot; כל הפריטים למכירה באיסוף בלבד
+</div>
+
+<script>
+function navPhoto(btn, dir) {
+  const container = btn.closest('.card-photos');
+  const photos = JSON.parse(container.dataset.photos);
+  const img = container.querySelector('img');
+  const counter = container.querySelector('.photo-counter');
+
+  const currentSrc = decodeURIComponent(img.getAttribute('src'));
+  let idx = photos.indexOf(currentSrc);
+  if (idx === -1) idx = 0;
+
+  idx = (idx + dir + photos.length) % photos.length;
+  img.setAttribute('src', photos[idx]);
+  counter.textContent = (idx + 1) + ' / ' + photos.length;
+}
+</script>
+
+</body>
+</html>
