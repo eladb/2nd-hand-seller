@@ -26,6 +26,34 @@ Each product has a subfolder under `marketplace/` with photos taken by us.
 
 ---
 
+## Skills
+
+This project uses custom Claude Code skills (defined in `.claude/skills/`):
+
+| Skill | Description |
+|-------|-------------|
+| `/research-product <name>` | Identify product from photos, find official URL, research market prices on Yad2 & Facebook Marketplace, write Hebrew listing, update LISTING.md |
+| `/process-photos <name>` | Process and enhance product photos using the Gemini API (`scripts/gemini-edit-image.py`). Fixes orientation/colors/lighting, produces 3-4 authentic-looking photos. Requires `GEMINI_API_KEY` env var and `google-genai` + `Pillow` Python packages |
+| `/post-to-facebook <name>` | Post a listing to Facebook Marketplace using browser automation (BrowserMCP). Reads data from LISTING.md, fills in the form, publishes |
+| `/post-to-yad2 <name>` | Post a listing to Yad2 using browser automation (BrowserMCP). Reads data from LISTING.md, fills in the form, publishes |
+
+## Required MCP Servers
+
+The following MCP servers must be configured in Claude Code for the skills to work:
+
+| MCP Server | Tools Prefix | Purpose |
+|------------|-------------|---------|
+| **browsermcp** | `mcp__browsermcp__browser_*` | Browser automation for posting listings to Facebook Marketplace and Yad2. Used by `/post-to-facebook` and `/post-to-yad2` skills. Tools: `navigate`, `click`, `type`, `snapshot`, `screenshot`, `press_key`, `select_option`, `hover`, `wait`, `go_back`, `go_forward`, `get_console_logs` |
+| **excel** | `mcp__excel__excel_*` | Reading/writing Excel spreadsheets. Tools: `read_sheet`, `write_to_sheet`, `describe_sheets`, `create_table`, `format_range`, `copy_sheet` |
+
+### Additional Dependencies
+
+- **`scripts/gemini-edit-image.py`** — Helper script for photo processing via Gemini API. Requires:
+  - `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) environment variable
+  - Python packages: `google-genai`, `Pillow`
+
+---
+
 ## Listing a Product
 
 To research and list a product, use the skill:
